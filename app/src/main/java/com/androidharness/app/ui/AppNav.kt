@@ -205,6 +205,7 @@ fun AppNav(container: AppContainer) {
     val currentEntry by nav.currentBackStackEntryFlow.collectAsStateWithLifecycle(initialValue = null)
     var draftSessionId by remember { mutableStateOf<String?>(null) }
     var workspaceChatViewModel by remember { mutableStateOf<ChatViewModel?>(null) }
+    var pendingChatCommand by remember { mutableStateOf<String?>(null) }
     var lastConversation by remember { mutableStateOf(com.androidharness.app.data.ConversationConfig(kind = launch.kind)) }
     val currentSessionId = when (currentEntry?.destination?.route) {
         "chat/{sessionId}?messageId={messageId}" -> currentEntry?.arguments?.getString("sessionId")
@@ -212,6 +213,16 @@ fun AppNav(container: AppContainer) {
         else -> null
     }
     val isConversationRoute = currentEntry?.destination?.route in listOf("chat?kind={kind}", "chat/{sessionId}?messageId={messageId}")
+
+    // Legacy settings destinations now hand the request back to the single conversation.
+    androidx.compose.runtime.LaunchedEffect(pendingChatCommand, workspaceChatViewModel, isConversationRoute) {
+        val command = pendingChatCommand
+        val chat = workspaceChatViewModel
+        if (isConversationRoute && command != null && chat != null) {
+            pendingChatCommand = null
+            chat.send(command)
+        }
+    }
     val activeChatState = workspaceChatViewModel?.state?.collectAsStateWithLifecycle()?.value
     val activeConversation = activeChatState?.conversation
         ?: sessions.firstOrNull { it.id == currentSessionId }?.let { com.androidharness.app.data.ConversationConfig.decode(it.conversationJson) }
@@ -685,9 +696,7 @@ fun AppNav(container: AppContainer) {
                     onOpenTerminal = { vm.send("Используй терминал активного проекта для выполнения нужных команд. Показывай результат в этом чате.") },
                     onOpenFiles = { vm.send("Изучи файлы активного проекта и покажи нужные файлы или изменения прямо в этом чате.") },
                     onOpenSubagent = { callId ->
-                        vm.state.value.sessionId?.let { sid ->
-                            nav.navigate("subagent/${encode(sid)}/${encode(callId)}")
-                        }
+                        vm.send("Покажи в этом чате подробности и результат подзадачи с идентификатором $callId.")
                     },
                     onOpenSettings = { vm.send("Проверь настройки приложения. Покажи, что сейчас настроено, найди недостающие параметры и предложи изменить их прямо в этом чате. Не открывай отдельный экран настроек.") },
                     onNavigateToSession = { sid ->
@@ -732,12 +741,10 @@ fun AppNav(container: AppContainer) {
                         scope.launch { container.settings.setLastActiveSessionId(null) }
                         openChat(null, kind = vm.state.value.conversation.kind)
                     },
-                    onOpenTerminal = { nav.navigate("terminal?session=${encode(vm.state.value.sessionId.orEmpty())}") },
-                    onOpenFiles = { nav.navigate("files?session=${encode(vm.state.value.sessionId.orEmpty())}") },
+                    onOpenTerminal = { vm.send("Используй терминал активного проекта для выполнения нужных команд. Показывай результат в этом чате.") },
+                    onOpenFiles = { vm.send("Изучи файлы активного проекта и покажи нужные файлы или изменения прямо в этом чате.") },
                     onOpenSubagent = { callId ->
-                        vm.state.value.sessionId?.let { sid ->
-                            nav.navigate("subagent/${encode(sid)}/${encode(callId)}")
-                        }
+                        vm.send("Покажи в этом чате подробности и результат подзадачи с идентификатором $callId.")
                     },
                     onOpenSettings = { vm.send("Проверь настройки приложения. Покажи, что сейчас настроено, найди недостающие параметры и предложи изменить их прямо в этом чате. Не открывай отдельный экран настроек.") },
                     onNavigateToSession = { sid ->
@@ -950,17 +957,16 @@ fun AppNav(container: AppContainer) {
                 }
             }
             composable("settings") {
-                SettingsScreen(
-                    container = container,
-                    onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
-                    onOpenStats = { nav.navigate("stats") },
-                    onRunSetup = { nav.navigate("setup") },
-                    onOpenSkills = { nav.navigate("skills") },
-                    onOpenProviders = { nav.navigate("providers") },
-                )
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    pendingChatCommand = "Проверь настройки приложения, объясни текущие значения и предложи необходимые изменения прямо в этом чате."
+                    nav.navigateToConversation(currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
+                }
             }
             composable("skills") {
-                com.androidharness.app.ui.settings.SettingsExpressiveTheme { SkillsScreen(container = container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() }) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    pendingChatCommand = "Покажи установленные навыки, объясни их назначение и управляй ими через этот чат."
+                    nav.navigateToConversation(currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
+                }
             }
             composable("stats") {
                 com.androidharness.app.ui.stats.StatsScreen(
@@ -969,7 +975,10 @@ fun AppNav(container: AppContainer) {
                 )
             }
             composable("providers") {
-                com.androidharness.app.ui.settings.SettingsExpressiveTheme { ProvidersScreen(container = container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() }) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    pendingChatCommand = "Проверь подключённые провайдеры, модели и доступность API. Покажи, что настроено и что требует настройки, прямо в этом чате."
+                    nav.navigateToConversation(currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
+                }
             }
             composable("setup") {
                 com.androidharness.app.ui.setup.SetupScreen(
