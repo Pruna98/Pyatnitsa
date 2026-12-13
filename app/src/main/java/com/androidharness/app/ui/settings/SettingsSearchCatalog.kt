@@ -574,5 +574,4 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
     // App & data
     control(SettingsPage.BACKGROUND, R.string.background_android_title, R.string.background_android_description,
         "android system notification settings channels"),
-    control(SettingsPage.BACKUP, R.string.settings_backup_title, null, "settings backup export import restore file encrypt password"),
 )

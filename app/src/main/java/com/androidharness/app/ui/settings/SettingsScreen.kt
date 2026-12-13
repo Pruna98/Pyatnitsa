@@ -192,9 +192,8 @@ fun SettingsScreen(
     onRunSetup: () -> Unit = {},
     onOpenSkills: () -> Unit = {},
     onOpenProviders: () -> Unit = {},
-    onOpenLearnDestination: (com.androidharness.app.ui.learn.LearnDestination) -> Unit = {},
 ) = SettingsExpressiveTheme {
-    SettingsScreenContent(container, onBack, onOpenStats, onRunSetup, onOpenSkills, onOpenProviders, onOpenLearnDestination)
+    SettingsScreenContent(container, onBack, onOpenStats, onRunSetup, onOpenSkills, onOpenProviders)
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -206,7 +205,6 @@ private fun SettingsScreenContent(
     onRunSetup: () -> Unit,
     onOpenSkills: () -> Unit,
     onOpenProviders: () -> Unit,
-    onOpenLearnDestination: (com.androidharness.app.ui.learn.LearnDestination) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -2044,7 +2042,6 @@ private fun AgentSection(
         onLiveUpdates = { scope.launch { container.settings.setLiveUpdatesEnabled(it) } },
         showLiveUpdates = false,
         onSteeringMode = { scope.launch { container.settings.setSteeringMode(it) } },
-        onRunTips = { scope.launch { container.settings.setRunTipsEnabled(it) } },
         onAutoContinueQuestions = { scope.launch { container.settings.setAutoContinueQuestions(it) } },
         onAgentSettingsAccess = { scope.launch { container.settings.setAgentSettingsAccess(it) } },
         onStallTimeout = { scope.launch { container.settings.setStreamStallTimeoutSeconds(it) } },
