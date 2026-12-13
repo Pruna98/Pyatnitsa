@@ -48,7 +48,8 @@ class SettingsNavigationTest {
     @Test
     fun `empty search keeps the normal primary settings home`() {
         val home = settingsHomePages
-        assertEquals(SettingsPage.entries.filter { it.onHome }.toSet(), home.toSet())
+        val removed = setOf(SettingsPage.LEARN, SettingsPage.LANGUAGE, SettingsPage.BACKUP, SettingsPage.UPDATES)
+        assertEquals(SettingsPage.entries.filter { it.onHome && it !in removed }.toSet(), home.toSet())
         assertEquals(home.size, home.toSet().size)
         val entries = matchingSettingsEntries("", settingsTestStrings())
         assertEquals(home.size, entries.size)

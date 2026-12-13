@@ -62,7 +62,7 @@ internal fun SettingsHome(
     val results = remember(query, index) { index.search(query) }
     val sections = remember(query, customSections) { customSections.filter { it.name.contains(query.trim(), ignoreCase = true) } }
     val groups = remember(results, query) {
-        settingsDisplayGroups(results.filterNot { query.isBlank() && it.page == SettingsPage.LEARN }).entries.toList()
+        settingsDisplayGroups(results).entries.toList()
     }
     LazyColumn(
         modifier.motionBlur(state),
@@ -70,9 +70,6 @@ internal fun SettingsHome(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        if (query.isBlank()) item(key = "learn") {
-            com.androidharness.app.ui.learn.LearnEntryCard(onClick = { onOpen(SettingsPage.LEARN, null) }, modifier = Modifier.settingsEntrance(0))
-        }
         item(key = "search") {
             OutlinedTextField(
                 value = query,
@@ -176,9 +173,6 @@ internal fun DesktopSettingsNavigation(
     val results = remember(query, index) { index.search(query) }
     Surface(modifier, color = scheme.surfaceContainerLow, contentColor = scheme.onSurface) {
         Column(Modifier.fillMaxSize().semantics { contentDescription = context.getString(R.string.settings_search_categories) }) {
-            com.androidharness.app.ui.learn.LearnEntryCard(
-                onClick = { onOpen(SettingsPage.LEARN, null) }, compact = true, modifier = Modifier.padding(12.dp),
-            )
             OutlinedTextField(query, onQueryChange, singleLine = true,
                 placeholder = { Text(stringResource(R.string.settings_search_placeholder), style = MaterialTheme.typography.bodySmall) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null, Modifier.size(18.dp)) },

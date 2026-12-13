@@ -244,7 +244,7 @@ private fun SettingsScreenContent(
     var pageName by rememberSaveable { mutableStateOf<String?>(null) }
     var pageHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
     val desktop = com.androidharness.app.ui.LocalDesktopLayout.current
-    val page = pageName?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } }
+    val page = pageName?.let { name -> SettingsPage.entries.firstOrNull { it.name == name }?.takeUnless { it in setOf(SettingsPage.LEARN, SettingsPage.LANGUAGE, SettingsPage.BACKUP, SettingsPage.UPDATES) } }
         ?: if (desktop) SettingsPage.APPEARANCE else null
     // Label of the control a search result or deep link asked for, cleared once
     // the user has had a moment to see where they landed.
@@ -437,6 +437,7 @@ private fun SettingsScreenContent(
                     ) {
                         if (page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
+                        SettingsPage.LEARN, SettingsPage.LANGUAGE, SettingsPage.BACKUP, SettingsPage.UPDATES -> Unit
                         SettingsPage.ASSISTANT -> AssistantSetupSection(
                             voiceFirst = settings.assistantVoiceFirst,
                             onVoiceFirst = { value -> scope.launch { container.settings.setAssistantVoiceFirst(value) } },
