@@ -171,7 +171,7 @@ fun SetupScreen(
     var storageRequested by rememberSaveable { mutableStateOf(false) }
     var chatsRestored by rememberSaveable { mutableIntStateOf(0) }
 
-    val step = Step.valueOf(stepName)
+    val step = runCatching { Step.valueOf(stepName) }.getOrDefault(Step.WELCOME)
     val steps = Step.entries
     val index = steps.indexOf(step).coerceAtLeast(0)
 
