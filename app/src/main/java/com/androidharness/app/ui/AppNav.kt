@@ -469,7 +469,7 @@ fun AppNav(container: AppContainer) {
             currentSessionId?.let(container.sessions::fileChangesFor) ?: kotlinx.coroutines.flow.flowOf(emptyList())
         }.collectAsStateWithLifecycle(initialValue = emptyList())
         ProjectNavigationSidebar(
-            projects = if (activeConversation.isChat) emptyList() else allWorkspaces, sessions = remember(sessions, sessionKinds, activeKind) { sessions.filter { sessionKinds[it.id] == activeKind } }, selectedSession = currentSessionId, selectedProject = null,
+            projects = emptyList(), sessions = remember(sessions) { sessions }, selectedSession = currentSessionId, selectedProject = null,
             workProjects = emptyList(),
             onCreateProject = {},
             pinned = settings.pinnedSessions.toSet(), archived = settings.archivedSessions.toSet(), query = searchQuery,
@@ -505,15 +505,10 @@ fun AppNav(container: AppContainer) {
             changesSummary = changes.takeIf { it.isNotEmpty() }?.let { uiContext.getString(R.string.ui_files_changed_758, (it.size).toString()) },
             onChanges = { currentSessionId?.let { sid -> navigateFromSidebar { nav.navigate("changes/${encode(sid)}") } } },
             snackbar = sidebarSnackbar,
-            chatOnly = activeConversation.isChat,
-            sectionSwitchEnabled = workspaceChatViewModel?.state?.value?.let { it.conversationReady && !it.conversationSaving } ?: true,
-            onSelectSection = { kind ->
-                searchQuery = ""
-                val source = workspaceChatViewModel
-                if (source != null && isConversationRoute) {
-                    source.requestSectionSwitch(kind)?.let { error -> scope.launch { sidebarSnackbar.showSnackbar(error) } }
-                } else navigateFromSidebar { selectSection(kind) }
-            },
+            chatOnly = true,
+            unifiedChat = true,
+            sectionSwitchEnabled = false,
+            onSelectSection = {},
             projectsView = false,
             onProjectsViewChange = {},
             projectPins = emptySet(), projectArchives = emptySet(),
