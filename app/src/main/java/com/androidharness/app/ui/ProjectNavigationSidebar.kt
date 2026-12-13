@@ -116,6 +116,8 @@ internal fun ProjectNavigationSidebar(
     onProjectAction: (WorkProjectEntity, SidebarProjectAction) -> Unit = { _, _ -> },
     workProjects: List<WorkProjectEntity> = emptyList(), onCreateProject: () -> Unit = {},
     chatOnly: Boolean = false,
+    /** Single-assistant mode: history stays available, while projects, sections and settings leave the visible shell. */
+    unifiedChat: Boolean = false,
     sectionSwitchEnabled: Boolean = true,
     onSelectSection: (com.androidharness.app.data.ConversationKind) -> Unit = {},
     selectedChats: Set<String> = emptySet(),
@@ -218,7 +220,7 @@ internal fun ProjectNavigationSidebar(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!unifiedChat) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SidebarFooterPill(uiContext.getString(R.string.settings_providers_title), Icons.Outlined.Hub,
                     currentRoute == "providers", Modifier.weight(1f), onClick = onProviders)
                 SidebarFooterPill(uiContext.getString(R.string.settings_page_title), Icons.Outlined.Settings,
@@ -256,28 +258,30 @@ internal fun ProjectNavigationSidebar(
                             onClickLabel = uiContext.getString(R.string.ui_replay_intro)) { brandReplay++ },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             com.androidharness.app.ui.common.SidebarBrandLogo(opened, 30.dp, description = uiContext.getString(R.string.ui_androidharness_icon), replay = brandReplay)
-                            com.androidharness.app.ui.common.SidebarBrandName("AndroidHarness", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
+                            com.androidharness.app.ui.common.SidebarBrandName("Пятница", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
                         }
                         ExpressiveIconButton(onClick = onCollapse) { Icon(Icons.AutoMirrored.Outlined.MenuOpen, uiContext.getString(R.string.ui_collapse_sidebar), Modifier.size(19.dp)) }
                     }
-                    com.androidharness.app.ui.chat.components.ConversationSectionSwitcher(
-                        com.androidharness.app.data.ConversationConfig(
-                            if (chatOnly) com.androidharness.app.data.ConversationKind.CHAT else com.androidharness.app.data.ConversationKind.CODE),
-                        sectionSwitchEnabled, onSelectSection)
-                    Button(onClick = onNewChat, enabled = projectCreationEnabled,
-                        colors = if (glass) ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                            contentColor = scheme.onPrimaryContainer) else ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer,
-                            contentColor = scheme.onPrimaryContainer), shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).heightIn(min = 56.dp)
-                            .then(if (glass) Modifier.harnessGlass(scheme.primaryContainer, RoundedCornerShape(20.dp)) else Modifier)) {
-                        Icon(Icons.Outlined.EditNote, null, Modifier.size(21.dp)); Spacer(Modifier.width(10.dp))
-                        androidx.compose.animation.AnimatedContent(chatOnly, transitionSpec = {
-                            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, 60)) +
-                                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(0.8f, 500f)) { it / 2 }) togetherWith
-                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))
-                        }, label = "new chat label") { chat ->
-                            Text(uiContext.getString(if (chat) R.string.settings_telegram_new_chat else R.string.conversation_new_code_chat),
-                                style = MaterialTheme.typography.titleSmall)
+                    if (!unifiedChat) {
+                        com.androidharness.app.ui.chat.components.ConversationSectionSwitcher(
+                            com.androidharness.app.data.ConversationConfig(
+                                if (chatOnly) com.androidharness.app.data.ConversationKind.CHAT else com.androidharness.app.data.ConversationKind.CODE),
+                            sectionSwitchEnabled, onSelectSection)
+                        Button(onClick = onNewChat, enabled = projectCreationEnabled,
+                            colors = if (glass) ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = scheme.onPrimaryContainer) else ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer,
+                                contentColor = scheme.onPrimaryContainer), shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).heightIn(min = 56.dp)
+                                .then(if (glass) Modifier.harnessGlass(scheme.primaryContainer, RoundedCornerShape(20.dp)) else Modifier)) {
+                            Icon(Icons.Outlined.EditNote, null, Modifier.size(21.dp)); Spacer(Modifier.width(10.dp))
+                            androidx.compose.animation.AnimatedContent(chatOnly, transitionSpec = {
+                                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, 60)) +
+                                    androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(0.8f, 500f)) { it / 2 }) togetherWith
+                                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))
+                            }, label = "new chat label") { chat ->
+                                Text(uiContext.getString(if (chat) R.string.settings_telegram_new_chat else R.string.conversation_new_code_chat),
+                                    style = MaterialTheme.typography.titleSmall)
+                            }
                         }
                     }
                     }
