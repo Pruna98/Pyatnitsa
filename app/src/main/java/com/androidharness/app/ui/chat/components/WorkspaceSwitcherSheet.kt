@@ -80,8 +80,8 @@ fun WorkspaceSwitcher(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val workspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
-    val projects by container.workspace.workProjects.collectAsStateWithLifecycle(initialValue = emptyList())
-    val chatProject by remember(sessionId) { container.workspace.workProjectForChat(sessionId) }.collectAsStateWithLifecycle(initialValue = null)
+    val projects = emptyList<com.androidharness.app.data.db.WorkProjectEntity>()
+    val chatProject: com.androidharness.app.data.db.WorkProjectEntity? = null
     var stage by remember { mutableStateOf(SwitcherStage.LIST) }
     fun fail(e: Exception) = onError(e.message ?: context.getString(R.string.ui_could_not_add_workspace))
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -98,9 +98,9 @@ fun WorkspaceSwitcher(
             project = chatProject, describe = container.workspace::describe,
             onSelect = { onSelect(it); onDismiss() },
             onAddFolder = { stage = SwitcherStage.ADD },
-            onNewProject = if (chatContext) ({ stage = SwitcherStage.NEW_PROJECT }) else null,
-            onMoveToProject = if (chatContext && sessionId != null && projects.isNotEmpty()) ({ stage = SwitcherStage.MOVE }) else null,
-            onEditProject = { stage = SwitcherStage.EDIT_PROJECT },
+            onNewProject = null,
+            onMoveToProject = null,
+            onEditProject = {},
             onManage = onManageWorkspaces?.let { { onDismiss(); it() } },
             onDismiss = onDismiss,
             onDelete = { workspace ->
@@ -114,27 +114,7 @@ fun WorkspaceSwitcher(
         SwitcherStage.ADD -> AddWorkspaceDialog(container, onDismiss = onDismiss,
             onPickSaf = { stage = SwitcherStage.PICKING; picker.launch(null) }, onSelected = { onSelect(it) }, activateWorkspace = sessionId == null)
         SwitcherStage.PICKING -> Unit
-        SwitcherStage.NEW_PROJECT -> ProjectEditorSheet(container, project = null, initialWorkspaceId = currentWorkspaceId,
-            onDismiss = onDismiss, onSaved = { created ->
-                scope.launch {
-                    try {
-                        if (sessionId != null) container.runManager.moveChatToProject(sessionId, created.id)
-                        else onOpenProject?.invoke(created.id)
-                    } catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { fail(e); onOpenProject?.invoke(created.id) }
-                    onDismiss()
-                }
-            })
-        SwitcherStage.EDIT_PROJECT -> chatProject?.let { ProjectEditorSheet(container, project = it, initialWorkspaceId = null,
-            onDismiss = onDismiss, onSaved = { onDismiss() }) } ?: onDismiss()
-        SwitcherStage.MOVE -> ProjectChoiceSheet(projects, onDismiss = onDismiss, onChoose = { target ->
-            scope.launch {
-                try { container.runManager.moveChatToProject(requireNotNull(sessionId), target.id) }
-                catch (e: CancellationException) { throw e }
-                catch (e: Exception) { fail(e) }
-                onDismiss()
-            }
-        })
+        SwitcherStage.NEW_PROJECT, SwitcherStage.EDIT_PROJECT, SwitcherStage.MOVE -> onDismiss()
     }
 }
 
