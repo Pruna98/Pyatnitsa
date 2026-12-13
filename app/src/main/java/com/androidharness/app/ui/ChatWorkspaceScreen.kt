@@ -88,7 +88,7 @@ fun ChatWorkspaceScreen(
         // All user-facing work stays in the conversation. Workspace tools remain available to the agent,
         // while their dedicated panes are no longer part of the primary interface.
         ChatScreen(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal, onOpenFiles,
-            onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage, unifiedChat = true)
+            onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage)
         return
     }
 
