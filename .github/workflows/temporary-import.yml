@@ -3,6 +3,8 @@ name: Import AndroidHarness snapshot
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/workflows/temporary-import.yml"
 
 permissions:
   contents: write
@@ -22,13 +24,9 @@ jobs:
           set -euo pipefail
           git clone --depth 1 --branch main https://github.com/Sanuu7/AndroidHarness.git /tmp/androidharness
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a /tmp/androidharness/. .
+          tar -C /tmp/androidharness --exclude=.git -cf - . | tar -xf - -C .
           git add -A
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --cached --quiet; then
-            echo "Destination already matches source snapshot."
-            exit 0
-          fi
           git commit -m "Import exact AndroidHarness main snapshot"
           git push origin HEAD:main
