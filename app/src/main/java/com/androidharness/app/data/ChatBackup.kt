@@ -36,6 +36,26 @@ data class ChatBackupFile(
 @Serializable
 data class BackupWorkspace(val id: String, val name: String)
 
+/** Metadata used by the internal chat snapshot codec and workspace migration tests. */
+data class BackupChatInfo(
+    val id: String,
+    val title: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val messages: Int,
+    val projectId: String? = null,
+    val workspaceSelectionJson: String? = null,
+)
+
+@Serializable
+data class BackupWorkProject(
+    val id: String,
+    val name: String,
+    val selectionJson: String,
+    val createdAt: Long,
+    val chatNamePattern: String? = null,
+)
+
 /** A chat found in a backup file, with whether a chat with the same id is already on this phone. */
 data class ImportChat(val info: BackupChatInfo, val exists: Boolean)
 
