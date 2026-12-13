@@ -140,7 +140,6 @@ import com.androidharness.app.R
 import com.androidharness.app.agent.PermissionMode
 import com.androidharness.app.llm.effectiveApiKey
 import com.androidharness.app.data.AppSettings
-import com.androidharness.app.data.ChatBackupException
 import com.androidharness.app.data.ThemeMode
 import kotlin.math.roundToInt
 import com.androidharness.app.ui.chat.components.FullAccessOrange
@@ -450,18 +449,8 @@ private fun SettingsScreenContent(
                     ) {
                         if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
-                        SettingsPage.LEARN -> learnState.SaveableStateProvider("guide") { com.androidharness.app.ui.learn.LearnSection(
-                            lessonId = learnLessonId, query = learnQuery, category = learnCategory, savedOnly = learnSavedOnly,
-                            onQueryChange = { learnQuery = it }, onCategoryChange = { learnCategory = it },
-                            onSavedOnlyChange = { learnSavedOnly = it },
-                            onLesson = { id ->
-                                if (id == null) learnLessonHistory = emptyList()
-                                else learnLessonId?.takeIf { it != id }?.let { learnLessonHistory = learnLessonHistory + it }
-                                learnLessonId = id
-                            },
-                            onOpenSettings = { openPage(it) }, onOpenDestination = onOpenLearnDestination,
-                        ) }
-                        SettingsPage.LANGUAGE -> LanguageSection()
+                        SettingsPage.LEARN -> Unit
+                        SettingsPage.LANGUAGE -> Unit
                         SettingsPage.ASSISTANT -> AssistantSetupSection(
                             voiceFirst = settings.assistantVoiceFirst,
                             onVoiceFirst = { value -> scope.launch { container.settings.setAssistantVoiceFirst(value) } },
@@ -589,11 +578,7 @@ private fun SettingsScreenContent(
                         SettingsPage.ENVIRONMENT -> TerminalSection(container, envState, shizukuState, serviceState)
                         SettingsPage.TROUBLESHOOTING -> TroubleshootingSection(container, ::openPage)
                         SettingsPage.PROVIDER_DEBUG -> ProviderDebugSection(container)
-                        SettingsPage.BACKUP -> {
-                            SettingsBackupSection(container)
-                            ChatsBackupSection(container)
-                        }
-                        SettingsPage.UPDATES -> UpdatesCard(container)
+                        SettingsPage.BACKUP, SettingsPage.UPDATES -> Unit
                         SettingsPage.SYNC -> com.androidharness.app.ui.transfer.SyncSettingsSection(container)
                         SettingsPage.FTP_SERVER -> com.androidharness.app.ui.transfer.FtpServerSection(container)
                         SettingsPage.ABOUT -> AboutSection(container)
@@ -2235,9 +2220,6 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
             }
         }
     }
-    SettingsAnchor(R.string.theme_canvas_title) {
-        HarnessCanvasSection(settings.harnessCanvas, container.settings)
-    }
     if (com.androidharness.app.data.FeatureAvailability.HARNESS_GLASS) {
         SettingsAnchor(R.string.glass_title) {
             HarnessGlassSection(settings, container.settings)
@@ -2744,69 +2726,6 @@ private fun DropdownSetting(
     }
 }
 
-@Composable
-private fun UpdatesCard(container: AppContainer) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val step by container.updates.step.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    val version = remember(container) { appVersionLabel(container.appContext) }
-    SettingsPanel(Modifier.fillMaxWidth().settingsAnchor(R.string.settings_page_updates_title)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.SystemUpdate,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.settings_page_updates_title), style = MaterialTheme.typography.titleSmall)
-            }
-            Text(
-                uiContext.getString(R.string.ui_current_version_checks_github_releases_for_newer, (version).toString()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            UpdateInstallationChoice(container)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = { scope.launch { container.updates.check(manual = true) } },
-                    enabled = step !is com.androidharness.app.data.update.UpdateManager.Step.Checking &&
-                        step !is com.androidharness.app.data.update.UpdateManager.Step.Downloading,
-                ) {
-                    if (step is com.androidharness.app.data.update.UpdateManager.Step.Checking) {
-                        androidx.compose.material3.LoadingIndicator(Modifier.size(22.dp), color = androidx.compose.material3.LocalContentColor.current)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Text(if (step is com.androidharness.app.data.update.UpdateManager.Step.Checking) uiContext.getString(R.string.ui_checking) else uiContext.getString(R.string.settings_search_updates_title))
-                }
-                when (val s = step) {
-                    is com.androidharness.app.data.update.UpdateManager.Step.UpToDate -> {
-                        Spacer(Modifier.width(12.dp))
-                        Icon(
-                            Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.settings_updates_uptodate), style = MaterialTheme.typography.labelMedium)
-                    }
-                    is com.androidharness.app.data.update.UpdateManager.Step.Available -> {
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            uiContext.getString(R.string.ui_available_see_the_dialog, (s.release.tag).toString()),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    else -> {}
-                }
-            }
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------
 // About
 // ---------------------------------------------------------------------------
@@ -3010,44 +2929,6 @@ private fun ExternalLinkIcon() {
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(18.dp),
     )
-}
-
-@Composable
-private fun ChatsBackupSection(container: AppContainer) {
-    var sheet by remember { mutableStateOf<BackupSheetMode?>(null) }
-    val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) sheet = BackupSheetMode.Restore(uri)
-    }
-    sheet?.let { mode -> BackupRestoreSheet(container, mode, onDismiss = { sheet = null }) }
-    SettingsPanel(Modifier.fillMaxWidth().settingsAnchor(R.string.settings_backup_chat_backup)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.Archive,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(R.string.backup_card_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { sheet = BackupSheetMode.Export }) {
-                    Text(stringResource(R.string.backup_action_back_up))
-                }
-                OutlinedButton(onClick = { openBackup.launch(arrayOf("*/*")) }) {
-                    Text(stringResource(R.string.backup_action_restore))
-                }
-            }
-        }
-    }
 }
 
 /** One-tap setup for on-device APK builds; the same install the agent's android_sdk_install card runs. */

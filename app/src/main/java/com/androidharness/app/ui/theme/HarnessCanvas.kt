@@ -32,37 +32,7 @@ internal fun HarnessCanvasBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val context = LocalContext.current
-    val file = remember(context, settings.imageId) { HarnessCanvasStore.image(context, settings.imageId) }
-    val visible = file != null && settings.enabled && (if (isChat) settings.chat else settings.code)
-    SideEffect { HarnessCanvasMemory.settings = settings }
-    // A screen opened by navigation finds the decoded image already in memory, so its first
-    // frame has the canvas instead of a bare surface that the image then fades over.
-    val cacheKey = file?.let { "${it.path}:${it.lastModified()}" }
-    val cached = if (visible) HarnessCanvasMemory.bitmapFor(cacheKey) else null
-    val bitmap by produceState(cached, cacheKey, visible) {
-        value = if (!visible) null else HarnessCanvasMemory.bitmapFor(cacheKey) ?: withContext(Dispatchers.IO) {
-            runCatching { BitmapFactory.decodeFile(file!!.path)?.asImageBitmap() }.getOrNull()
-        }?.also { HarnessCanvasMemory.remember(cacheKey, it) }
-    }
-    val parentBackdrop = LocalHarnessGlassBackdrop.current
-    val wallpaperBackdrop = rememberHarnessGlassScene(backgroundOnly = true)
-    val combinedBackdrop = if (parentBackdrop != null && wallpaperBackdrop != null) rememberCombinedBackdrop(parentBackdrop, wallpaperBackdrop) else null
-    val screen = LocalHarnessGlassScene.current
-    DisposableEffect(screen, combinedBackdrop) {
-        screen?.background = combinedBackdrop
-        onDispose { if (screen?.background === combinedBackdrop) screen?.background = null }
-    }
-    Box(modifier.background(MaterialTheme.colorScheme.surface)) {
-        Box(Modifier.matchParentSize().recordHarnessGlassScene(wallpaperBackdrop)) {
-        Crossfade(bitmap, modifier = Modifier.fillMaxSize(), animationSpec = defaultEffectsSpec(), label = "Harness Canvas") { image ->
-            if (image != null) Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                alpha = 1f - settings.dim.takeIf { it.isFinite() }.let { (it ?: .65f).coerceIn(0f, 1f) })
-        }
-        }
-        CompositionLocalProvider(LocalHarnessCanvasVisible provides (visible && bitmap != null),
-            LocalHarnessGlassBackdrop provides (combinedBackdrop ?: parentBackdrop)) { content() }
-    }
+    Box(modifier) { content() }
 }
 
 /** Last canvas settings and decoded image, shared by every chat screen in this process. */

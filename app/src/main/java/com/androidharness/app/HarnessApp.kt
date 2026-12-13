@@ -8,7 +8,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.room.Room
 import com.androidharness.app.agent.AgentEngine
 import com.androidharness.app.agent.TodoStore
-import com.androidharness.app.data.ChatBackupManager
 import com.androidharness.app.data.CheckpointStore
 import com.androidharness.app.data.ImageStore
 import com.androidharness.app.data.KeyStoreManager
@@ -229,7 +228,6 @@ class AppContainer(val appContext: Context) {
         return com.androidharness.app.data.ChatHistoryPolicy.canRead(config,
             com.androidharness.app.data.ConversationConfig.decode(destination.conversationJson), settings.settings.first())
     }
-    val chatBackup by lazy { ChatBackupManager(db, appContext, workspace) }
     val snippets = com.androidharness.app.data.SnippetRepository(db.dao())
 
     val sshConnections = com.androidharness.app.workspace.SshConnections(keys)
@@ -270,7 +268,6 @@ class AppContainer(val appContext: Context) {
         }
     }
 
-    val updates = com.androidharness.app.data.update.UpdateManager(appContext, deviceAccess)
     internal val sync by lazy { com.androidharness.app.data.transfer.SyncManager(keys, sshConnections) { fs, action ->
         runManager.withIdleWorkspace(fs, "Stop running tasks in this workspace before syncing files.", action)
     } }

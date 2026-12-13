@@ -97,13 +97,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         minSdk = android.os.Build.VERSION_CODES.BAKLAVA,
     ),
     SettingsSearchEntry(
-        R.string.settings_language_contribute_title,
-        R.string.settings_language_contribute_description,
-        SettingsPage.LANGUAGE,
-        "translation translate contribute community poeditor language",
-        anchor = R.string.settings_language_contribute_title,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_progress_bar_title,
         R.string.settings_search_progress_bar_desc,
         SettingsPage.APPEARANCE,
@@ -454,27 +447,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         SettingsPage.BACKGROUND,
         "background keep alive battery",
         anchor = R.string.settings_search_battery_title,
-    ),
-    SettingsSearchEntry(
-        R.string.settings_search_export_title,
-        R.string.settings_search_export_desc,
-        SettingsPage.BACKUP,
-        "backup export history archive",
-        anchor = R.string.settings_backup_chat_backup,
-    ),
-    SettingsSearchEntry(
-        R.string.settings_search_import_title,
-        R.string.settings_search_import_desc,
-        SettingsPage.BACKUP,
-        "backup import restore history",
-        anchor = R.string.settings_backup_chat_backup,
-    ),
-    SettingsSearchEntry(
-        R.string.settings_search_updates_title,
-        R.string.settings_search_updates_desc,
-        SettingsPage.UPDATES,
-        "version update release download",
-        anchor = R.string.settings_page_updates_title,
     ),
     SettingsSearchEntry(
         R.string.settings_search_license_title,
