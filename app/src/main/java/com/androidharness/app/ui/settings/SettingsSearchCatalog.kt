@@ -97,13 +97,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         minSdk = android.os.Build.VERSION_CODES.BAKLAVA,
     ),
     SettingsSearchEntry(
-        R.string.settings_language_contribute_title,
-        R.string.settings_language_contribute_description,
-        SettingsPage.LANGUAGE,
-        "translation translate contribute community poeditor language",
-        anchor = R.string.settings_language_contribute_title,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_progress_bar_title,
         R.string.settings_search_progress_bar_desc,
         SettingsPage.APPEARANCE,
@@ -360,11 +353,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.theme_custom_title,
     ),
     SettingsSearchEntry(
-        R.string.theme_canvas_title, R.string.theme_canvas_description, SettingsPage.APPEARANCE,
-        "harness canvas background wallpaper photo image dimming dim chat code adapt colors",
-        anchor = R.string.theme_canvas_title,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_dynamic_color_title,
         R.string.settings_search_dynamic_color_desc,
         SettingsPage.APPEARANCE,
@@ -456,27 +444,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.settings_search_battery_title,
     ),
     SettingsSearchEntry(
-        R.string.settings_search_export_title,
-        R.string.settings_search_export_desc,
-        SettingsPage.BACKUP,
-        "backup export history archive",
-        anchor = R.string.settings_backup_chat_backup,
-    ),
-    SettingsSearchEntry(
-        R.string.settings_search_import_title,
-        R.string.settings_search_import_desc,
-        SettingsPage.BACKUP,
-        "backup import restore history",
-        anchor = R.string.settings_backup_chat_backup,
-    ),
-    SettingsSearchEntry(
-        R.string.settings_search_updates_title,
-        R.string.settings_search_updates_desc,
-        SettingsPage.UPDATES,
-        "version update release download",
-        anchor = R.string.settings_page_updates_title,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_license_title,
         R.string.settings_search_license_desc,
         SettingsPage.ABOUT,
@@ -544,10 +511,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
     control(SettingsPage.MEMORY, R.string.memory_code_cross, R.string.memory_cross_desc, "share memories across chat code look up"),
     control(SettingsPage.APPEARANCE, R.string.theme_wallpaper_colors, R.string.theme_wallpaper_hint,
         "wallpaper material you dynamic colors", minSdk = android.os.Build.VERSION_CODES.S),
-    control(SettingsPage.APPEARANCE, R.string.theme_canvas_enabled, R.string.theme_canvas_description,
-        "harness canvas background wallpaper photo image show"),
-    control(SettingsPage.APPEARANCE, R.string.theme_canvas_colors, R.string.theme_canvas_description,
-        "harness canvas match colors adapt palette"),
     control(SettingsPage.RUMBLE, R.string.rumble_advanced_title, R.string.rumble_advanced_desc,
         "rumble advanced haptic strength engine events fine tuning", needsVibrator = true),
     control(SettingsPage.RUMBLE, R.string.rumble_strength, null,
@@ -602,5 +565,4 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
     // App & data
     control(SettingsPage.BACKGROUND, R.string.background_android_title, R.string.background_android_description,
         "android system notification settings channels"),
-    control(SettingsPage.BACKUP, R.string.settings_backup_title, null, "settings backup export import restore file encrypt password"),
 )

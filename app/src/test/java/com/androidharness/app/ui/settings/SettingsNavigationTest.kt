@@ -5,8 +5,7 @@ import org.junit.Test
 import com.androidharness.app.R
 
 class SettingsNavigationTest {
-    @Test fun `chat option follows language and its startup choice is searchable`() {
-        assertEquals(SettingsPage.LANGUAGE.ordinal + 1, SettingsPage.CHAT_OPTIONS.ordinal)
+    @Test fun `chat option startup choice is searchable`() {
         assertTrue(SettingsPage.CHAT_OPTIONS in matchingSettingsPages("last selected", settingsTestStrings()))
         assertTrue(matchingSettingsEntries("start screen", settingsTestStrings()).any { it.page == SettingsPage.CHAT_OPTIONS && it.anchor == R.string.settings_start_screen })
         assertTrue(matchingSettingsEntries("start chat", settingsTestStrings()).any { it.page == SettingsPage.CHAT_OPTIONS && it.anchor == R.string.settings_chat_start })
@@ -66,7 +65,7 @@ class SettingsNavigationTest {
     @Test
     fun `home groups run from setup to help in a fixed order`() {
         val displayGroups = settingsDisplayGroups(matchingSettingsEntries("", settingsTestStrings()))
-        assertEquals(listOf(R.string.learn_group, R.string.assistant_settings_group, R.string.settings_group_ai_models, R.string.settings_group_your_assistant,
+        assertEquals(listOf(R.string.assistant_settings_group, R.string.settings_group_ai_models, R.string.settings_group_your_assistant,
             R.string.settings_group_integrations, R.string.settings_group_look_feel, R.string.settings_group_device_privacy,
             R.string.settings_group_data_sync, R.string.settings_group_help_about), displayGroups.keys.toList())
         assertEquals(listOf(SettingsPage.ASSISTANT), displayGroups.getValue(R.string.assistant_settings_group).map { it.page })
@@ -77,14 +76,14 @@ class SettingsNavigationTest {
             displayGroups.getValue(R.string.settings_group_your_assistant).map { it.page })
         assertEquals(listOf(SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM),
             displayGroups.getValue(R.string.settings_group_integrations).map { it.page })
-        assertEquals(listOf(SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE),
+        assertEquals(listOf(SettingsPage.APPEARANCE, SettingsPage.RUMBLE),
             displayGroups.getValue(R.string.settings_group_look_feel).map { it.page })
         assertEquals(listOf(SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.STORAGE),
             displayGroups.getValue(R.string.settings_group_device_privacy).map { it.page })
         assertEquals(SettingsPage.ABOUT, displayGroups.getValue(R.string.settings_group_help_about).last().page)
         // Each group is one contiguous run of the home list, so no group is split in two.
         assertEquals(settingsHomePages, displayGroups.values.flatten().map { it.page })
-        assertEquals(SettingsPage.LANGUAGE, settingsDeepLink("language"))
+        assertNull(settingsDeepLink("language"))
         assertEquals(SettingsPage.GITHUB, settingsDeepLink("github"))
         assertEquals(listOf(SettingsPage.GITHUB), matchingSettingsPages("commit push", settingsTestStrings()))
     }
@@ -118,18 +117,6 @@ class SettingsNavigationTest {
         val keepAlive = matchingSettingsEntries("keep runs alive", settingsTestStrings()).first { it.anchor == R.string.settings_env_keep_alive }
         assertEquals(SettingsPage.BACKGROUND, keepAlive.page)
         assertTrue(keepAlive.within.isEmpty())
-    }
-
-    @Test
-    fun `translation search opens the contribution section in either language`() {
-        val english = settingsTestStrings()
-        val chinese = settingsTestStrings("values-zh-rCN")
-        val anchor = R.string.settings_language_contribute_title
-        for ((query, text) in listOf("poeditor" to english, chinese(anchor) to chinese)) {
-            assertTrue(matchingSettingsEntries(query, text).any {
-                it.page == SettingsPage.LANGUAGE && it.anchor == anchor
-            })
-        }
     }
 
     @Test

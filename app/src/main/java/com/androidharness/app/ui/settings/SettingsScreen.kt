@@ -140,7 +140,6 @@ import com.androidharness.app.R
 import com.androidharness.app.agent.PermissionMode
 import com.androidharness.app.llm.effectiveApiKey
 import com.androidharness.app.data.AppSettings
-import com.androidharness.app.data.ChatBackupException
 import com.androidharness.app.data.ThemeMode
 import kotlin.math.roundToInt
 import com.androidharness.app.ui.chat.components.FullAccessOrange
@@ -193,9 +192,8 @@ fun SettingsScreen(
     onRunSetup: () -> Unit = {},
     onOpenSkills: () -> Unit = {},
     onOpenProviders: () -> Unit = {},
-    onOpenLearnDestination: (com.androidharness.app.ui.learn.LearnDestination) -> Unit = {},
 ) = SettingsExpressiveTheme {
-    SettingsScreenContent(container, onBack, onOpenStats, onRunSetup, onOpenSkills, onOpenProviders, onOpenLearnDestination)
+    SettingsScreenContent(container, onBack, onOpenStats, onRunSetup, onOpenSkills, onOpenProviders)
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -207,7 +205,6 @@ private fun SettingsScreenContent(
     onRunSetup: () -> Unit,
     onOpenSkills: () -> Unit,
     onOpenProviders: () -> Unit,
-    onOpenLearnDestination: (com.androidharness.app.ui.learn.LearnDestination) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -246,12 +243,6 @@ private fun SettingsScreenContent(
 
     var pageName by rememberSaveable { mutableStateOf<String?>(null) }
     var pageHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var learnLessonId by rememberSaveable { mutableStateOf<String?>(null) }
-    var learnLessonHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var learnQuery by rememberSaveable { mutableStateOf("") }
-    var learnCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    var learnSavedOnly by rememberSaveable { mutableStateOf(false) }
-    val learnState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val desktop = com.androidharness.app.ui.LocalDesktopLayout.current
     val page = pageName?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } }
         ?: if (desktop) SettingsPage.APPEARANCE else null
@@ -276,10 +267,6 @@ private fun SettingsScreenContent(
     fun goBack() {
         when {
             customSection != null -> customPath = customPath.dropLast(1)
-            page == SettingsPage.LEARN && learnLessonId != null -> {
-                learnLessonId = learnLessonHistory.lastOrNull()
-                learnLessonHistory = learnLessonHistory.dropLast(1)
-            }
             pageHistory.isNotEmpty() -> { pageName = pageHistory.last(); pageHistory = pageHistory.dropLast(1); highlight = null }
             customReturn.isNotEmpty() -> { customPath = customReturn; customReturn = emptyList(); if (!desktop) pageName = null }
             desktop -> onBack()
@@ -311,7 +298,7 @@ private fun SettingsScreenContent(
             else -> {
                 customPath = emptyList(); customReturn = emptyList()
                 val current = pageName
-                if (desktop && page != SettingsPage.LEARN && !(page == SettingsPage.CODING && destination in settingsCodingPages)) pageHistory = emptyList()
+                if (desktop && !(page == SettingsPage.CODING && destination in settingsCodingPages)) pageHistory = emptyList()
                 else if (current != null && current != destination.name) pageHistory = pageHistory + current
                 pageName = destination.name
             }
@@ -437,7 +424,7 @@ private fun SettingsScreenContent(
             )
         } else {
             key(page) {
-                val lazyPage = page == SettingsPage.LEARN || page == SettingsPage.LOCAL_MODELS || page == SettingsPage.CONFIGURATION || page == SettingsPage.PLUGINS
+                val lazyPage = page == SettingsPage.LOCAL_MODELS || page == SettingsPage.CONFIGURATION || page == SettingsPage.PLUGINS
                 val pageScroll = rememberScrollState()
                 val scroller = remember(pageScroll) { SettingsScroller(pageScroll) }
                 val reveal = remember(highlight) { settingsRevealFor(highlight) }
@@ -445,23 +432,11 @@ private fun SettingsScreenContent(
                     Column(
                         modifier = (if (lazyPage) Modifier.motionBlur() else Modifier.motionBlur(pageScroll)).then(if (desktop) Modifier.widthIn(max = 880.dp) else Modifier)
                             .fillMaxSize().then(if (lazyPage) Modifier else Modifier.onGloballyPositioned { scroller.viewport = it }.verticalScroll(pageScroll))
-                            .then(if (page == SettingsPage.LEARN) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 16.dp)),
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
+                        if (page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
-                        SettingsPage.LEARN -> learnState.SaveableStateProvider("guide") { com.androidharness.app.ui.learn.LearnSection(
-                            lessonId = learnLessonId, query = learnQuery, category = learnCategory, savedOnly = learnSavedOnly,
-                            onQueryChange = { learnQuery = it }, onCategoryChange = { learnCategory = it },
-                            onSavedOnlyChange = { learnSavedOnly = it },
-                            onLesson = { id ->
-                                if (id == null) learnLessonHistory = emptyList()
-                                else learnLessonId?.takeIf { it != id }?.let { learnLessonHistory = learnLessonHistory + it }
-                                learnLessonId = id
-                            },
-                            onOpenSettings = { openPage(it) }, onOpenDestination = onOpenLearnDestination,
-                        ) }
-                        SettingsPage.LANGUAGE -> LanguageSection()
                         SettingsPage.ASSISTANT -> AssistantSetupSection(
                             voiceFirst = settings.assistantVoiceFirst,
                             onVoiceFirst = { value -> scope.launch { container.settings.setAssistantVoiceFirst(value) } },
@@ -589,17 +564,12 @@ private fun SettingsScreenContent(
                         SettingsPage.ENVIRONMENT -> TerminalSection(container, envState, shizukuState, serviceState)
                         SettingsPage.TROUBLESHOOTING -> TroubleshootingSection(container, ::openPage)
                         SettingsPage.PROVIDER_DEBUG -> ProviderDebugSection(container)
-                        SettingsPage.BACKUP -> {
-                            SettingsBackupSection(container)
-                            ChatsBackupSection(container)
-                        }
-                        SettingsPage.UPDATES -> UpdatesCard(container)
                         SettingsPage.SYNC -> com.androidharness.app.ui.transfer.SyncSettingsSection(container)
                         SettingsPage.FTP_SERVER -> com.androidharness.app.ui.transfer.FtpServerSection(container)
                         SettingsPage.ABOUT -> AboutSection(container)
                         SettingsPage.SKILLS, SettingsPage.USAGE, SettingsPage.SETUP -> Unit
                     }
-                        if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS) Spacer(Modifier.height(16.dp))
+                        if (page != SettingsPage.LOCAL_MODELS) Spacer(Modifier.height(16.dp))
                     }
                 }
             }
@@ -2072,7 +2042,6 @@ private fun AgentSection(
         onLiveUpdates = { scope.launch { container.settings.setLiveUpdatesEnabled(it) } },
         showLiveUpdates = false,
         onSteeringMode = { scope.launch { container.settings.setSteeringMode(it) } },
-        onRunTips = { scope.launch { container.settings.setRunTipsEnabled(it) } },
         onAutoContinueQuestions = { scope.launch { container.settings.setAutoContinueQuestions(it) } },
         onAgentSettingsAccess = { scope.launch { container.settings.setAgentSettingsAccess(it) } },
         onStallTimeout = { scope.launch { container.settings.setStreamStallTimeoutSeconds(it) } },
@@ -2213,12 +2182,12 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                     palette = settings.colorPalette, useWallpaper = settings.dynamicColor, themeMode = settings.themeMode,
                     onWallpaperChange = { scope.launch { container.settings.setDynamicColor(it) } },
                     onPaletteChange = { scope.launch { container.settings.setColorPalette(it) } },
-                    presetActive = settings.activeCustomPaletteId == null && !settings.harnessCanvas.adaptColors,
+                    presetActive = settings.activeCustomPaletteId == null,
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             SettingsAnchor(R.string.theme_custom_title) {
-                CustomPaletteSection(settings.customPalettes, settings.activeCustomPaletteId.takeUnless { settings.dynamicColor || settings.harnessCanvas.adaptColors },
+                CustomPaletteSection(settings.customPalettes, settings.activeCustomPaletteId.takeUnless { settings.dynamicColor },
                     onSave = { scope.launch { container.settings.saveCustomPalette(it) } },
                     onSelect = { scope.launch { container.settings.selectCustomPalette(it) } },
                     onRemove = { scope.launch { container.settings.removeCustomPalette(it) } })
@@ -2234,9 +2203,6 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                 ChatLayoutSection(settings.chatLayout, container.settings)
             }
         }
-    }
-    SettingsAnchor(R.string.theme_canvas_title) {
-        HarnessCanvasSection(settings.harnessCanvas, container.settings)
     }
     if (com.androidharness.app.data.FeatureAvailability.HARNESS_GLASS) {
         SettingsAnchor(R.string.glass_title) {
@@ -2744,69 +2710,6 @@ private fun DropdownSetting(
     }
 }
 
-@Composable
-private fun UpdatesCard(container: AppContainer) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val step by container.updates.step.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    val version = remember(container) { appVersionLabel(container.appContext) }
-    SettingsPanel(Modifier.fillMaxWidth().settingsAnchor(R.string.settings_page_updates_title)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.SystemUpdate,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.settings_page_updates_title), style = MaterialTheme.typography.titleSmall)
-            }
-            Text(
-                uiContext.getString(R.string.ui_current_version_checks_github_releases_for_newer, (version).toString()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            UpdateInstallationChoice(container)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = { scope.launch { container.updates.check(manual = true) } },
-                    enabled = step !is com.androidharness.app.data.update.UpdateManager.Step.Checking &&
-                        step !is com.androidharness.app.data.update.UpdateManager.Step.Downloading,
-                ) {
-                    if (step is com.androidharness.app.data.update.UpdateManager.Step.Checking) {
-                        androidx.compose.material3.LoadingIndicator(Modifier.size(22.dp), color = androidx.compose.material3.LocalContentColor.current)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Text(if (step is com.androidharness.app.data.update.UpdateManager.Step.Checking) uiContext.getString(R.string.ui_checking) else uiContext.getString(R.string.settings_search_updates_title))
-                }
-                when (val s = step) {
-                    is com.androidharness.app.data.update.UpdateManager.Step.UpToDate -> {
-                        Spacer(Modifier.width(12.dp))
-                        Icon(
-                            Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.settings_updates_uptodate), style = MaterialTheme.typography.labelMedium)
-                    }
-                    is com.androidharness.app.data.update.UpdateManager.Step.Available -> {
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            uiContext.getString(R.string.ui_available_see_the_dialog, (s.release.tag).toString()),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    else -> {}
-                }
-            }
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------
 // About
 // ---------------------------------------------------------------------------
@@ -3010,44 +2913,6 @@ private fun ExternalLinkIcon() {
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(18.dp),
     )
-}
-
-@Composable
-private fun ChatsBackupSection(container: AppContainer) {
-    var sheet by remember { mutableStateOf<BackupSheetMode?>(null) }
-    val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) sheet = BackupSheetMode.Restore(uri)
-    }
-    sheet?.let { mode -> BackupRestoreSheet(container, mode, onDismiss = { sheet = null }) }
-    SettingsPanel(Modifier.fillMaxWidth().settingsAnchor(R.string.settings_backup_chat_backup)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.Archive,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(R.string.backup_card_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { sheet = BackupSheetMode.Export }) {
-                    Text(stringResource(R.string.backup_action_back_up))
-                }
-                OutlinedButton(onClick = { openBackup.launch(arrayOf("*/*")) }) {
-                    Text(stringResource(R.string.backup_action_restore))
-                }
-            }
-        }
-    }
 }
 
 /** One-tap setup for on-device APK builds; the same install the agent's android_sdk_install card runs. */

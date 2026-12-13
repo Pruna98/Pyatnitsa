@@ -23,7 +23,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.SteeringMode
-import com.androidharness.app.ui.chat.components.RunTipHost
 import com.androidharness.app.ui.settings.settingsTarget
 import com.androidharness.app.data.audio.TtsError
 import com.androidharness.app.data.audio.TtsPhase
@@ -2857,17 +2856,6 @@ private fun ChatScreenContent(
                         CacheUsageFooter(state.turnCacheUsage[state.currentTurnId].orEmpty(), running = true)
                     }
                 }
-                if (!suggestionsOpen) RunTipHost(
-                    busy = state.busy,
-                    isChat = state.conversation.isChat,
-                    settings = globalSettings,
-                    onShown = { cursor -> scope.launch { viewModel.container.settings.setRunTipCursor(cursor) } },
-                    onOpen = { tip ->
-                        tip.page?.let { viewModel.container.pendingSettingsScroll.value = settingsTarget(it, tip.anchor) }
-                        onOpenSettings()
-                    },
-                    onTurnOff = { scope.launch { viewModel.container.settings.setRunTipsEnabled(false) } },
-                )
                 state.taskControl.goal?.takeIf { !suggestionsOpen }?.let { goal ->
                     com.androidharness.app.ui.chat.components.GoalProgressPill(goal, running = state.busy,
                         onClick = { viewModel.openGoalSheet() }, stalled = goalStalled, onResume = { viewModel.resumeGoal() })

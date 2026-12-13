@@ -25,22 +25,12 @@ internal enum class SettingsPage(
     /** False for pages that live inside a hub page (Coding) instead of the settings home. */
     val onHome: Boolean = true,
 ) {
-    LEARN(
-        R.string.learn_title, R.string.learn_description, R.string.learn_group,
-        "learn tutorial guide help study getting started how to android harness features instructions",
-    ),
     ASSISTANT(
         R.string.assistant_settings_title,
         R.string.assistant_settings_page_desc,
         R.string.assistant_settings_group,
         "digital assistant app default assistant overlay floating panel over other apps long press power home button corner swipe " +
             "screen read screenshot ask about screen assist anywhere",
-    ),
-    LANGUAGE(
-        R.string.settings_page_language_title,
-        R.string.settings_page_language_desc,
-        R.string.settings_group_look_feel,
-        "language locale translation translate system default english chinese russian русский язык arabic العربية عربي اللغة persian farsi فارسی زبان portuguese português brasil brazil pt-br idioma língua german deutsch sprache übersetzung spanish español espanol idioma traducción japanese nihongo 日本語 にほんご 言語 翻訳 indonesian indonesia bahasa 中文 简体 语言 poeditor contribute",
     ),
     CHAT_OPTIONS(
         R.string.settings_page_chat_options_title,
@@ -238,23 +228,11 @@ internal enum class SettingsPage(
         R.string.ftp_server_title, R.string.ftp_server_description, R.string.settings_group_data_sync,
         "ftp server share wifi local network files passive",
     ),
-    BACKUP(
-        R.string.settings_page_backup_title,
-        R.string.settings_page_backup_desc,
-        R.string.settings_group_data_sync,
-        "restore history archive transfer password providers keys encryption",
-    ),
     USAGE(
         R.string.settings_page_usage_title,
         R.string.settings_page_usage_desc,
         R.string.settings_group_data_sync,
         "stats statistics cache tokens",
-    ),
-    UPDATES(
-        R.string.settings_page_updates_title,
-        R.string.settings_page_updates_desc,
-        R.string.settings_group_help_about,
-        "version release download install root shizuku github update",
     ),
     SETUP(
         R.string.settings_page_setup_title,
@@ -302,15 +280,14 @@ internal data class SettingsSearchEntry(
  * data and help pages, which most people open rarely.
  */
 internal val settingsHomePages = listOf(
-    SettingsPage.LEARN,
     SettingsPage.ASSISTANT,
     SettingsPage.MODELS, SettingsPage.CONNECTED_ACCOUNTS, SettingsPage.LOCAL_MODELS, SettingsPage.NINE_ROUTER,
     SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY, SettingsPage.VOICE, SettingsPage.LIVE_MODE,
     SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM,
-    SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE,
+    SettingsPage.APPEARANCE, SettingsPage.RUMBLE,
     SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.STORAGE,
-    SettingsPage.BACKUP, SettingsPage.SYNC, SettingsPage.FTP_SERVER, SettingsPage.USAGE,
-    SettingsPage.TROUBLESHOOTING, SettingsPage.PROVIDER_DEBUG, SettingsPage.SETUP, SettingsPage.UPDATES, SettingsPage.ABOUT,
+    SettingsPage.SYNC, SettingsPage.FTP_SERVER, SettingsPage.USAGE,
+    SettingsPage.TROUBLESHOOTING, SettingsPage.PROVIDER_DEBUG, SettingsPage.SETUP, SettingsPage.ABOUT,
 )
 
 /** Results grouped under their page's group, in the order the groups first appear. */
@@ -427,13 +404,10 @@ internal fun matchingSettingsPages(query: String, text: (Int) -> String): List<S
     matchingSettingsEntries(query, text).map { it.page }.distinct()
 
 internal fun settingsDeepLink(target: String): SettingsPage? = when (target) {
-    "learn" -> SettingsPage.LEARN
     "assistant" -> SettingsPage.ASSISTANT
     "chat-agents" -> SettingsPage.CHAT_OPTIONS
     "sync" -> SettingsPage.SYNC
     "ftp-server" -> SettingsPage.FTP_SERVER
-    "updates" -> SettingsPage.UPDATES
-    "language" -> SettingsPage.LANGUAGE
     "troubleshooting" -> SettingsPage.TROUBLESHOOTING
     "provider-debug", "provider-log" -> SettingsPage.PROVIDER_DEBUG
     "github" -> SettingsPage.GITHUB
