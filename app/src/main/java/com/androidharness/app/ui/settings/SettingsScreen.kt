@@ -245,12 +245,6 @@ private fun SettingsScreenContent(
 
     var pageName by rememberSaveable { mutableStateOf<String?>(null) }
     var pageHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var learnLessonId by rememberSaveable { mutableStateOf<String?>(null) }
-    var learnLessonHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var learnQuery by rememberSaveable { mutableStateOf("") }
-    var learnCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    var learnSavedOnly by rememberSaveable { mutableStateOf(false) }
-    val learnState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val desktop = com.androidharness.app.ui.LocalDesktopLayout.current
     val page = pageName?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } }
         ?: if (desktop) SettingsPage.APPEARANCE else null
@@ -275,10 +269,6 @@ private fun SettingsScreenContent(
     fun goBack() {
         when {
             customSection != null -> customPath = customPath.dropLast(1)
-            page == SettingsPage.LEARN && learnLessonId != null -> {
-                learnLessonId = learnLessonHistory.lastOrNull()
-                learnLessonHistory = learnLessonHistory.dropLast(1)
-            }
             pageHistory.isNotEmpty() -> { pageName = pageHistory.last(); pageHistory = pageHistory.dropLast(1); highlight = null }
             customReturn.isNotEmpty() -> { customPath = customReturn; customReturn = emptyList(); if (!desktop) pageName = null }
             desktop -> onBack()
@@ -310,7 +300,7 @@ private fun SettingsScreenContent(
             else -> {
                 customPath = emptyList(); customReturn = emptyList()
                 val current = pageName
-                if (desktop && page != SettingsPage.LEARN && !(page == SettingsPage.CODING && destination in settingsCodingPages)) pageHistory = emptyList()
+                if (desktop && !(page == SettingsPage.CODING && destination in settingsCodingPages)) pageHistory = emptyList()
                 else if (current != null && current != destination.name) pageHistory = pageHistory + current
                 pageName = destination.name
             }
@@ -436,7 +426,7 @@ private fun SettingsScreenContent(
             )
         } else {
             key(page) {
-                val lazyPage = page == SettingsPage.LEARN || page == SettingsPage.LOCAL_MODELS || page == SettingsPage.CONFIGURATION || page == SettingsPage.PLUGINS
+                val lazyPage = page == SettingsPage.LOCAL_MODELS || page == SettingsPage.CONFIGURATION || page == SettingsPage.PLUGINS
                 val pageScroll = rememberScrollState()
                 val scroller = remember(pageScroll) { SettingsScroller(pageScroll) }
                 val reveal = remember(highlight) { settingsRevealFor(highlight) }
@@ -444,13 +434,11 @@ private fun SettingsScreenContent(
                     Column(
                         modifier = (if (lazyPage) Modifier.motionBlur() else Modifier.motionBlur(pageScroll)).then(if (desktop) Modifier.widthIn(max = 880.dp) else Modifier)
                             .fillMaxSize().then(if (lazyPage) Modifier else Modifier.onGloballyPositioned { scroller.viewport = it }.verticalScroll(pageScroll))
-                            .then(if (page == SettingsPage.LEARN) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 16.dp)),
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
+                        if (page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
-                        SettingsPage.LEARN -> Unit
-                        SettingsPage.LANGUAGE -> Unit
                         SettingsPage.ASSISTANT -> AssistantSetupSection(
                             voiceFirst = settings.assistantVoiceFirst,
                             onVoiceFirst = { value -> scope.launch { container.settings.setAssistantVoiceFirst(value) } },
@@ -578,13 +566,12 @@ private fun SettingsScreenContent(
                         SettingsPage.ENVIRONMENT -> TerminalSection(container, envState, shizukuState, serviceState)
                         SettingsPage.TROUBLESHOOTING -> TroubleshootingSection(container, ::openPage)
                         SettingsPage.PROVIDER_DEBUG -> ProviderDebugSection(container)
-                        SettingsPage.BACKUP, SettingsPage.UPDATES -> Unit
                         SettingsPage.SYNC -> com.androidharness.app.ui.transfer.SyncSettingsSection(container)
                         SettingsPage.FTP_SERVER -> com.androidharness.app.ui.transfer.FtpServerSection(container)
                         SettingsPage.ABOUT -> AboutSection(container)
                         SettingsPage.SKILLS, SettingsPage.USAGE, SettingsPage.SETUP -> Unit
                     }
-                        if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS) Spacer(Modifier.height(16.dp))
+                        if (page != SettingsPage.LOCAL_MODELS) Spacer(Modifier.height(16.dp))
                     }
                 }
             }

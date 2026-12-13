@@ -92,8 +92,8 @@ class MainActivity : AppCompatActivity() {
                 progressBarStyle = currentSettings.progressBarStyle,
                 colorPalette = currentSettings.colorPalette,
                 customPalette = currentSettings.customPalettes.firstOrNull { it.id == currentSettings.activeCustomPaletteId }
-                    .takeUnless { currentSettings.dynamicColor || currentSettings.harnessCanvas.adaptColors },
-                canvasSeed = currentSettings.harnessCanvas.takeIf { it.adaptColors && com.androidharness.app.data.HarnessCanvasStore.image(this, it.imageId) != null }?.seed,
+                    .takeUnless { currentSettings.dynamicColor },
+                canvasSeed = null,
                 glassEnabled = currentSettings.harnessGlassEnabled,
                 liquidGlass = currentSettings.harnessLiquidGlass,
                 glassTransparency = currentSettings.harnessGlassTransparency,
