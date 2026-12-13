@@ -267,8 +267,6 @@ fun SetupScreen(
                                     if (storageGranted) add(stringResource(R.string.setup_ready_storage))
                                     else if (mediaAccess.granted) add(stringResource(
                                         if (android.os.Build.VERSION.SDK_INT >= 33) R.string.setup_ready_audio else R.string.setup_ready_media))
-                                    if (chatsRestored > 0) add(pluralStringResource(R.plurals.setup_restored_chats, chatsRestored, chatsRestored))
-                                    if (settingsDone) add(stringResource(R.string.setup_ready_settings))
                                     if (notifGranted) add(stringResource(R.string.setup_ready_notifications))
                                     if (shizukuDone) add(stringResource(R.string.setup_ready_shizuku))
                                     if (envDone) add(stringResource(R.string.setup_ready_linux))

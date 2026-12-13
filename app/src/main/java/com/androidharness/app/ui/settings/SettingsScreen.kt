@@ -437,6 +437,7 @@ private fun SettingsScreenContent(
                     ) {
                         if (page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
+                        SettingsPage.LEARN, SettingsPage.LANGUAGE, SettingsPage.BACKUP, SettingsPage.UPDATES -> Unit
                         SettingsPage.ASSISTANT -> AssistantSetupSection(
                             voiceFirst = settings.assistantVoiceFirst,
                             onVoiceFirst = { value -> scope.launch { container.settings.setAssistantVoiceFirst(value) } },
