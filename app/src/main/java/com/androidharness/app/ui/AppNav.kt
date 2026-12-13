@@ -959,13 +959,13 @@ fun AppNav(container: AppContainer) {
             composable("settings") {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     pendingChatCommand = "Проверь настройки приложения, объясни текущие значения и предложи необходимые изменения прямо в этом чате."
-                    nav.navigateToConversation(currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
+                    nav.navigateToConversation(workspaceChatViewModel?.state?.value?.sessionId?.let { "chat/${encode(it)}" } ?: currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
                 }
             }
             composable("skills") {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     pendingChatCommand = "Покажи установленные навыки, объясни их назначение и управляй ими через этот чат."
-                    nav.navigateToConversation(currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
+                    nav.navigateToConversation(workspaceChatViewModel?.state?.value?.sessionId?.let { "chat/${encode(it)}" } ?: currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
                 }
             }
             composable("stats") {
@@ -977,7 +977,7 @@ fun AppNav(container: AppContainer) {
             composable("providers") {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     pendingChatCommand = "Проверь подключённые провайдеры, модели и доступность API. Покажи, что настроено и что требует настройки, прямо в этом чате."
-                    nav.navigateToConversation(currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
+                    nav.navigateToConversation(workspaceChatViewModel?.state?.value?.sessionId?.let { "chat/${encode(it)}" } ?: currentSessionId?.let { "chat/${encode(it)}" } ?: "chat?kind=CODE")
                 }
             }
             composable("setup") {
