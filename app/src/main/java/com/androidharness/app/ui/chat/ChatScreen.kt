@@ -208,6 +208,7 @@ fun ChatScreen(
     searchMessageId: String? = null,
     onSelectSection: (com.androidharness.app.data.ConversationKind) -> Unit = {},
     onNavigateToMessage: (String, String?) -> Unit = { sid, _ -> onNavigateToSession(sid) },
+    unifiedChat: Boolean = false,
 ) {
     ChatAppearance {
         // Start from the canvas the previous screen was showing; the bare default would paint
@@ -218,7 +219,7 @@ fun ChatScreen(
         val conversation by viewModel.state.collectAsStateWithLifecycle()
         com.androidharness.app.ui.theme.HarnessCanvasBackdrop(appearance.harnessCanvas, conversation.conversation.isChat, Modifier.fillMaxSize()) {
         ChatScreenContent(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal,
-            onOpenFiles, onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage)
+            onOpenFiles, onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage, unifiedChat)
         }
     }
 }
@@ -238,6 +239,7 @@ private fun ChatScreenContent(
     searchMessageId: String? = null,
     onSelectSection: (com.androidharness.app.data.ConversationKind) -> Unit = {},
     onNavigateToMessage: (String, String?) -> Unit = { sid, _ -> onNavigateToSession(sid) },
+    unifiedChat: Boolean,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     // Lazy list content and its derived lookup maps must use the same snapshot.
@@ -289,7 +291,7 @@ private fun ChatScreenContent(
         else viewModel.container.workspace.selectionForChat(state.sessionId)
     }.collectAsStateWithLifecycle(initialValue = null)
     // Project chats and multi-folder chats keep their own access, edited from the workspace sheet.
-    val showCodeWorkspacePicker = !state.conversation.isChat && conversationStart && startWorkspaces.isNotEmpty() &&
+    val showCodeWorkspacePicker = !unifiedChat && !state.conversation.isChat && conversationStart && startWorkspaces.isNotEmpty() &&
         startProject == null && (startSelection?.grants?.size ?: 1) <= 1
     val effectiveImageFrequency = com.androidharness.app.core.ChatExperience
         .effectiveImageFrequency(state.conversation.imageFrequency, globalSettings.chatImageFrequency)
@@ -1593,7 +1595,7 @@ private fun ChatScreenContent(
             MainHeader(
                 conversation = state.conversation,
                 sessionTitle = state.sessionTitle,
-                workspaceName = currentProject?.name,
+                workspaceName = currentProject?.name.takeUnless { unifiedChat },
                 busy = state.busy,
                 pickerLabel = when {
                     !state.modelSelectionReady -> uiContext.getString(R.string.ui_loading_model)
