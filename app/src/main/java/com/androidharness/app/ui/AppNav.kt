@@ -689,7 +689,7 @@ fun AppNav(container: AppContainer) {
                             nav.navigate("subagent/${encode(sid)}/${encode(callId)}")
                         }
                     },
-                    onOpenSettings = { nav.navigate("settings") },
+                    onOpenSettings = { vm.send("Проверь настройки приложения. Покажи, что сейчас настроено, найди недостающие параметры и предложи изменить их прямо в этом чате. Не открывай отдельный экран настроек.") },
                     onNavigateToSession = { sid ->
                         nav.navigateToConversation("chat/$sid")
                     },
@@ -740,7 +740,7 @@ fun AppNav(container: AppContainer) {
                             nav.navigate("subagent/${encode(sid)}/${encode(callId)}")
                         }
                     },
-                    onOpenSettings = { nav.navigate("settings") },
+                    onOpenSettings = { vm.send("Проверь настройки приложения. Покажи, что сейчас настроено, найди недостающие параметры и предложи изменить их прямо в этом чате. Не открывай отдельный экран настроек.") },
                     onNavigateToSession = { sid ->
                         nav.navigateToConversation("chat/$sid")
                     },
