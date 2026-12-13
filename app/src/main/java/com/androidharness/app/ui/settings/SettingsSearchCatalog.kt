@@ -353,11 +353,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.theme_custom_title,
     ),
     SettingsSearchEntry(
-        R.string.theme_canvas_title, R.string.theme_canvas_description, SettingsPage.APPEARANCE,
-        "harness canvas background wallpaper photo image dimming dim chat code adapt colors",
-        anchor = R.string.theme_canvas_title,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_dynamic_color_title,
         R.string.settings_search_dynamic_color_desc,
         SettingsPage.APPEARANCE,
