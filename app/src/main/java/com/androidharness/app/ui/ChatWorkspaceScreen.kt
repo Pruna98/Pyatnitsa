@@ -41,6 +41,7 @@ import com.androidharness.app.ui.common.IconButton
 @Composable
 fun ChatWorkspaceScreen(
     viewModel: ChatViewModel,
+    unifiedChat: Boolean = true,
     onOpenDrawer: () -> Unit,
     onOpenFile: (String, Int?) -> Unit,
     onNewChat: () -> Unit,
@@ -83,7 +84,9 @@ fun ChatWorkspaceScreen(
         file = path; line = atLine ?: 0
     }
 
-    if (chatState.conversation.isChat) {
+    if (unifiedChat || chatState.conversation.isChat) {
+        // All user-facing work stays in the conversation. Workspace tools remain available to the agent,
+        // while their dedicated panes are no longer part of the primary interface.
         ChatScreen(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal, onOpenFiles,
             onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage)
         return
