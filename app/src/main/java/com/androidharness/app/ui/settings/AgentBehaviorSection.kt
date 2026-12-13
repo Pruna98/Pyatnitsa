@@ -217,6 +217,7 @@ internal fun AgentBehaviorSection(
                     onClick = { pickerName = BehaviorPicker.STEERING.name },
                 )
             }
+        }
         BehaviorGroup(stringResource(R.string.questions_group), Icons.Rounded.ChatBubbleOutline) {
             SettingsAnchor(R.string.auto_continue_title) {
                 Row(

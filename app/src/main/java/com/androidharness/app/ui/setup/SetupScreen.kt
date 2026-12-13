@@ -6,7 +6,6 @@
 package com.androidharness.app.ui.setup
 
 import android.Manifest
-import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -126,14 +125,11 @@ import com.androidharness.app.ui.common.SystemGrants
 import com.androidharness.app.ui.common.TextButton
 import com.androidharness.app.ui.common.rememberMediaAccess
 import com.androidharness.app.ui.common.rememberStorageAccess
-import com.androidharness.app.ui.settings.BackupRestoreSheet
-import com.androidharness.app.ui.settings.BackupSheetMode
-import com.androidharness.app.ui.settings.SettingsRestoreDialogs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** First-run setup, one idea per page. Every step can be skipped and done later in Settings. */
-private enum class Step { WELCOME, STORAGE, RESTORE, POWERUPS, READY }
+private enum class Step { WELCOME, STORAGE, POWERUPS, READY }
 
 @Composable
 fun SetupScreen(
@@ -171,18 +167,12 @@ fun SetupScreen(
     }
 
     var stepName by rememberSaveable { mutableStateOf(Step.WELCOME.name) }
-    var restoring by rememberSaveable { mutableStateOf(false) }
     var forward by rememberSaveable { mutableStateOf(true) }
     var storageRequested by rememberSaveable { mutableStateOf(false) }
     var chatsRestored by rememberSaveable { mutableIntStateOf(0) }
-    var chatsDone by rememberSaveable { mutableStateOf(false) }
-    var settingsDone by rememberSaveable { mutableStateOf(false) }
-    var settingsError by rememberSaveable { mutableStateOf<String?>(null) }
-    var chatSource by remember { mutableStateOf<Uri?>(null) }
-    var settingsSource by remember { mutableStateOf<Uri?>(null) }
 
     val step = Step.valueOf(stepName)
-    val steps = if (restoring) Step.entries else Step.entries - Step.RESTORE
+    val steps = Step.entries
     val index = steps.indexOf(step).coerceAtLeast(0)
 
     fun goTo(target: Step) {
@@ -199,7 +189,7 @@ fun SetupScreen(
         }
     }
 
-    BackHandler(enabled = index > 0 && chatSource == null && settingsSource == null) { back() }
+    BackHandler(enabled = index > 0) { back() }
 
     // Granting storage from this page moves on by itself once the badge has turned into a check.
     LaunchedEffect(storageGranted, storageRequested, stepName) {
@@ -210,8 +200,6 @@ fun SetupScreen(
         }
     }
 
-    val pickChats = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) chatSource = uri }
-    val pickSettings = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) settingsSource = uri }
 
     val shizukuDone = shizukuState == ShizukuState.GRANTED && serviceState.isReady
     val envDone = envState is EnvState.Ready
@@ -246,8 +234,7 @@ fun SetupScreen(
                         ) {
                             when (page) {
                                 Step.WELCOME -> WelcomePage(
-                                    onFresh = { restoring = false; forward = true; stepName = Step.STORAGE.name },
-                                    onRestore = { restoring = true; forward = true; stepName = Step.STORAGE.name },
+                                    onFresh = { forward = true; stepName = Step.STORAGE.name },
                                 )
                                 Step.STORAGE -> StoragePage(
                                     allFiles = storageGranted,
@@ -256,14 +243,6 @@ fun SetupScreen(
                                     allFilesAvailable = allFilesAvailable,
                                     onAllFiles = { storageRequested = true; storageAccess.request() },
                                     onMedia = mediaAccess.request,
-                                )
-                                Step.RESTORE -> RestorePage(
-                                    chatsDone = chatsDone,
-                                    chatsRestored = chatsRestored,
-                                    settingsDone = settingsDone,
-                                    settingsError = settingsError,
-                                    onChats = { pickChats.launch(arrayOf("*/*")) },
-                                    onSettings = { settingsError = null; pickSettings.launch(arrayOf("application/octet-stream", "*/*")) },
                                 )
                                 Step.POWERUPS -> PowerUpsPage(
                                     notifGranted = notifGranted,
@@ -309,8 +288,6 @@ fun SetupScreen(
                                 Step.STORAGE -> Triple(
                                     stringResource(if (storageGranted || mediaAccess.granted) R.string.setup_continue else R.string.setup_storage_skip),
                                     { next() }, true)
-                                Step.RESTORE -> Triple(
-                                    stringResource(if (chatsDone || settingsDone) R.string.setup_continue else R.string.setup_skip), { next() }, true)
                                 Step.READY -> Triple(stringResource(R.string.ui_start_harness), { haptics.performHapticFeedback(HapticFeedbackType.Confirm); finish() }, true)
                                 else -> Triple(stringResource(R.string.setup_continue), { next() }, true)
                             }
@@ -329,20 +306,6 @@ fun SetupScreen(
             }
         }
 
-        chatSource?.let { uri ->
-            BackupRestoreSheet(container, BackupSheetMode.Restore(uri), onDismiss = { chatSource = null },
-                onRestored = { result -> chatsRestored += result.sessions; chatsDone = true })
-        }
-        settingsSource?.let { uri ->
-            SettingsRestoreDialogs(container, uri) { ok, message ->
-                settingsSource = null
-                when (ok) {
-                    true -> { settingsDone = true; settingsError = null }
-                    false -> settingsError = message
-                    null -> Unit
-                }
-            }
-        }
     }
 }
 
@@ -351,7 +314,7 @@ fun SetupScreen(
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun WelcomePage(onFresh: () -> Unit, onRestore: () -> Unit) {
+private fun WelcomePage(onFresh: () -> Unit) {
     Spacer(Modifier.height(24.dp))
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { HeroMark() }
     Spacer(Modifier.height(8.dp))
@@ -367,10 +330,6 @@ private fun WelcomePage(onFresh: () -> Unit, onRestore: () -> Unit) {
     Rise(3) {
         ChoiceCard(Icons.Rounded.RocketLaunch, stringResource(R.string.setup_start_fresh), stringResource(R.string.setup_start_fresh_body),
             emphasized = true, onClick = onFresh)
-    }
-    Rise(4) {
-        ChoiceCard(Icons.Rounded.SettingsBackupRestore, stringResource(R.string.setup_restore), stringResource(R.string.setup_restore_body),
-            emphasized = false, onClick = onRestore)
     }
 }
 
@@ -438,42 +397,6 @@ private fun StoragePage(
                 else Button(onClick = onMedia) { Text(stringResource(R.string.ui_allow)) }
             }
         }
-    }
-}
-
-@Composable
-private fun RestorePage(
-    chatsDone: Boolean,
-    chatsRestored: Int,
-    settingsDone: Boolean,
-    settingsError: String?,
-    onChats: () -> Unit,
-    onSettings: () -> Unit,
-) {
-    PageHeader(stringResource(R.string.setup_restore_title), stringResource(R.string.setup_restore_subtitle))
-    Rise(1) {
-        RestoreCard(
-            icon = Icons.Rounded.Forum,
-            title = stringResource(R.string.setup_restore_chats),
-            body = if (chatsDone) pluralStringResource(R.plurals.setup_restored_chats, chatsRestored, chatsRestored)
-                else stringResource(R.string.setup_restore_chats_body),
-            done = chatsDone,
-            action = stringResource(if (chatsDone) R.string.setup_restore_another else R.string.setup_restore_choose),
-            onClick = onChats,
-            seed = MaterialShapes.Clover4Leaf,
-        )
-    }
-    Rise(2) {
-        RestoreCard(
-            icon = Icons.Rounded.Tune,
-            title = stringResource(R.string.setup_restore_settings),
-            body = settingsError ?: stringResource(if (settingsDone) R.string.setup_restore_settings_done else R.string.setup_restore_settings_body),
-            done = settingsDone,
-            action = stringResource(if (settingsDone) R.string.setup_restore_another else R.string.setup_restore_choose),
-            onClick = onSettings,
-            seed = MaterialShapes.SoftBurst,
-            error = settingsError != null,
-        )
     }
 }
 
@@ -696,38 +619,6 @@ private fun MorphBadge(done: Boolean, icon: ImageVector, size: Dp, seed: Rounded
             label = "badge icon",
         ) { on ->
             Icon(if (on) Icons.Rounded.Check else icon, contentDescription = null, tint = ink, modifier = Modifier.size(size * 0.42f))
-        }
-    }
-}
-
-@Composable
-private fun RestoreCard(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    done: Boolean,
-    action: String,
-    onClick: () -> Unit,
-    seed: RoundedPolygon,
-    error: Boolean = false,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val fill by animateColorAsState(if (done) scheme.primaryContainer.copy(alpha = 0.55f) else scheme.surfaceContainerHigh, label = "restore fill")
-    Surface(shape = RoundedCornerShape(28.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MorphBadge(done = done, icon = icon, size = 52.dp, seed = seed, compact = true)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    AnimatedContent(body, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(100)) }, label = "restore body") { text ->
-                        Text(text, style = MaterialTheme.typography.bodyMedium,
-                            color = if (error) scheme.error else scheme.onSurfaceVariant)
-                    }
-                }
-            }
-            if (done) OutlinedButton(onClick = onClick, modifier = Modifier.align(Alignment.End)) { Text(action) }
-            else Button(onClick = onClick, modifier = Modifier.align(Alignment.End)) { Text(action) }
         }
     }
 }
