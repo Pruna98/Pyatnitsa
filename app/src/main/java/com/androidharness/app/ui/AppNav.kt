@@ -850,6 +850,24 @@ fun AppNav(container: AppContainer) {
                     onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
                     onOpenSession = { openChat(it) })
             }
+            // Legacy routes from earlier builds: send restored project-group pages to the
+            // remaining workspace directory instead of leaving an unknown destination in the back stack.
+            composable("work-projects") {
+                ProjectsScreen(container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
+                    onOpenProject = { nav.navigate("project/${encode(it)}") },
+                    onProjectDeleted = {
+                        draftSessionId = null
+                        nav.navigate("projects") { popUpTo(nav.graph.id); launchSingleTop = true }
+                    })
+            }
+            composable("work-project/{workProjectId}", arguments = listOf(navArgument("workProjectId") { type = NavType.StringType })) {
+                ProjectsScreen(container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
+                    onOpenProject = { nav.navigate("project/${encode(it)}") },
+                    onProjectDeleted = {
+                        draftSessionId = null
+                        nav.navigate("projects") { popUpTo(nav.graph.id); launchSingleTop = true }
+                    })
+            }
             composable("projects") {
                 ProjectsScreen(container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
                     onOpenProject = { nav.navigate("project/${encode(it)}") },
