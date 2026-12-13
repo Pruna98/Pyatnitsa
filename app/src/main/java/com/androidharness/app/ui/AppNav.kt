@@ -675,15 +675,15 @@ fun AppNav(container: AppContainer) {
                         if (desktopNavigation) sidebarVisible = !sidebarVisible else scope.launch { drawerState.open() }
                     },
                     onOpenFile = { path, line ->
-                        nav.navigate("viewer/${encode(path)}?line=${line ?: 0}&session=${encode(vm.state.value.sessionId.orEmpty())}")
+                        vm.send("Покажи файл \"$path\"" + (line?.let { " начиная со строки $it" } ?: "") + ".")
                     },
                     onNewChat = {
                         draftSessionId = null
                         scope.launch { container.settings.setLastActiveSessionId(null) }
                         openChat(null, kind = vm.state.value.conversation.kind)
                     },
-                    onOpenTerminal = { nav.navigate("terminal?session=${encode(vm.state.value.sessionId.orEmpty())}") },
-                    onOpenFiles = { nav.navigate("files?session=${encode(vm.state.value.sessionId.orEmpty())}") },
+                    onOpenTerminal = { vm.send("Используй терминал активного проекта для выполнения нужных команд. Показывай результат в этом чате.") },
+                    onOpenFiles = { vm.send("Изучи файлы активного проекта и покажи нужные файлы или изменения прямо в этом чате.") },
                     onOpenSubagent = { callId ->
                         vm.state.value.sessionId?.let { sid ->
                             nav.navigate("subagent/${encode(sid)}/${encode(callId)}")
@@ -725,8 +725,7 @@ fun AppNav(container: AppContainer) {
                         if (desktopNavigation) sidebarVisible = !sidebarVisible else scope.launch { drawerState.open() }
                     },
                     onOpenFile = { path, line ->
-                        val sid = vm.state.value.sessionId ?: sessionId
-                        nav.navigate("viewer/${encode(path)}?line=${line ?: 0}&session=${encode(sid.orEmpty())}")
+                        vm.send("Покажи файл \"$path\"" + (line?.let { " начиная со строки $it" } ?: "") + ".")
                     },
                     onNewChat = {
                         draftSessionId = null
